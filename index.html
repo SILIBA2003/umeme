@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR UMEME | Mfumo wa Usimamizi wa Biashara</title>
+<link rel="icon" href="logo.png.jpeg">
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* ================= LOGIN PAGE ================= */
+#loginScreen{
+    position:fixed;inset:0;z-index:9999;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    background:linear-gradient(135deg,#d91f2b 0%,#7a0f17 50%,#111 100%);
+    overflow:auto;
+}
+.login-card{
+    background:white;width:100%;max-width:420px;
+    border-radius:28px;padding:35px 30px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    text-align:center;
+}
+.login-card img{width:90px;height:90px;object-fit:contain;border-radius:50%;margin-bottom:8px}
+.login-card h1{font-size:26px;margin:8px 0 4px;color:#111}
+.login-card .login-sub{color:#888;font-size:13px;margin-bottom:22px}
+.login-group{text-align:left;margin-bottom:16px}
+.login-group label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#222}
+.login-group input{
+    width:100%;padding:13px 18px;border:1px solid #bbb;
+    border-radius:30px;font-size:15px;outline:none;box-sizing:border-box;
+}
+.login-group input:focus{border-color:#d91f2b;box-shadow:0 0 0 3px #d91f2b25}
+.password-box{position:relative}
+.password-box input{padding-right:85px}
+.toggle-pass{
+    position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    background:none;border:none;cursor:pointer;color:#d91f2b;font-size:12px;font-weight:bold;
+}
+.login-options{
+    display:flex;justify-content:space-between;align-items:center;
+    margin:-4px 0 18px;font-size:14px;
+}
+.save-pass{display:flex;align-items:center;gap:8px;color:#222;cursor:pointer;user-select:none}
+.save-pass input{width:17px;height:17px;accent-color:#d91f2b;cursor:pointer}
+.forgot-link{color:#0b57d0;font-size:14px;text-decoration:none;cursor:pointer}
+.forgot-link:hover{text-decoration:underline}
+.login-btn{
+    width:100%;padding:14px;border:none;border-radius:30px;
+    background:#d91f2b;color:white;font-size:16px;font-weight:bold;cursor:pointer;
+}
+.login-btn:hover{background:#b91520}
+.login-error{
+    background:#fff0f1;color:#d91f2b;border:1px solid #f3c0c4;
+    padding:10px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none;
+}
+.login-note{margin-top:20px;font-size:12px;color:#888}
+
+/* Ficha mfumo hadi mtu aingie */
+body.locked .website{display:none}
+body:not(.locked) #loginScreen{display:none}
+
+.logout-btn{
+    margin-top:12px;width:100%;padding:10px;border:1px solid #d91f2b;
+    background:transparent;color:white;border-radius:8px;cursor:pointer;font-weight:bold;
+}
+.logout-btn:hover{background:#d91f2b}
+
+/* KUBADILISHA KURASA */
+.page{display:none}
+.page.active{display:block}
+
+/* MUUNDO WA MAUZO YA WIKI */
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin:25px 0}
+.day-card{border:1px solid #e4e4e4;background:white;padding:18px 8px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:center;transition:.3s;color:#222}
+.day-card span{font-size:11px;color:#888;font-weight:bold}
+.day-card strong{font-size:13px}
+.day-card small{color:#888;font-size:10px}
+.day-card:hover{border-color:#d91f2b;transform:translateY(-3px)}
+.day-card.active{background:#d91f2b;color:white;border-color:#d91f2b;box-shadow:0 5px 15px #d91f2b30}
+.day-card.active span,.day-card.active small{color:white}
+.selected-day-panel{background:#fafafa;border:1px solid #eee;border-radius:14px;padding:25px;margin-top:20px}
+.selected-day-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #eee;margin-bottom:25px}
+.day-label{font-size:10px;letter-spacing:2px;color:#d91f2b;font-weight:bold}
+.selected-day-header h2{font-size:25px;margin:8px 0}
+.selected-day-header p{color:#777;font-size:13px}
+.selected-day-icon{background:#fff0f1;color:#d91f2b;padding:18px;border-radius:12px;font-size:25px}
+.sale-input-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px}
+.sale-total{background:white;border:1px solid #eee;border-left:4px solid #d91f2b;padding:18px;border-radius:8px;margin:22px 0}
+.sale-total span{color:#888;font-size:12px}
+.sale-total h2{color:#d91f2b;margin-top:8px}
+.daily-records{margin-top:35px}
+.daily-records table{min-width:700px}
+.daily-records th{background:#f5f5f5}
+.daily-records td{font-size:12px}
+.daily-records .empty{padding:30px;text-align:center;color:#999}
+.save-sale-btn{border:none;padding:13px 24px;background:#d91f2b;color:white;font-weight:bold;border-radius:8px;cursor:pointer}
+.save-sale-btn:hover{background:#b91520}
+
+/* ================= MANUNUZI (MPYA) ================= */
+.purchase-top{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:25px}
+.items-wrap{overflow-x:auto;border:1px solid #eee;border-radius:12px;background:white}
+.items-table{width:100%;border-collapse:collapse;min-width:640px}
+.items-table th{background:#f5f5f5;font-size:11px;letter-spacing:1px;text-align:left;padding:12px;color:#555}
+.items-table td{padding:8px 10px;border-top:1px solid #f0f0f0;vertical-align:middle}
+.items-table input{
+    width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;
+    font-size:14px;box-sizing:border-box;outline:none;background:white;
+}
+.items-table input:focus{border-color:#d91f2b}
+.items-table .pi-total{font-weight:bold;white-space:nowrap;color:#222}
+.pi-remove{
+    border:none;background:#fff0f1;color:#d91f2b;width:34px;height:34px;
+    border-radius:8px;cursor:pointer;font-weight:bold;font-size:15px;
+}
+.pi-remove:hover{background:#d91f2b;color:white}
+.btn-add{
+    margin-top:14px;border:2px dashed #d91f2b;background:transparent;color:#d91f2b;
+    padding:12px 20px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:14px;
+}
+.btn-add:hover{background:#fff0f1}
+.purchase-grand{
+    background:white;border:1px solid #eee;border-left:4px solid #d91f2b;
+    padding:18px;border-radius:8px;margin:22px 0;
+}
+.purchase-grand span{color:#888;font-size:12px}
+.purchase-grand h2{color:#d91f2b;margin-top:8px}
+.purchase-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-save{border:none;padding:13px 26px;background:#d91f2b;color:white;font-weight:bold;border-radius:8px;cursor:pointer}
+.btn-save:hover{background:#b91520}
+.btn-print{border:none;padding:13px 26px;background:#111;color:white;font-weight:bold;border-radius:8px;cursor:pointer}
+.btn-print:hover{background:#333}
+.btn-clear{border:1px solid #ccc;padding:13px 26px;background:white;color:#444;font-weight:bold;border-radius:8px;cursor:pointer}
+.btn-clear:hover{background:#f5f5f5}
+.saved-table{min-width:760px}
+.saved-table th{background:#f5f5f5}
+.saved-table td{font-size:12px;vertical-align:top}
+.saved-table .empty{padding:30px;text-align:center;color:#999}
+.mini-btn{
+    border:none;padding:7px 12px;border-radius:6px;cursor:pointer;
+    font-weight:bold;font-size:12px;margin-right:5px;
+}
+.mini-print{background:#111;color:white}
+.mini-delete{background:#fff0f1;color:#d91f2b}
+.mini-delete:hover{background:#d91f2b;color:white}
+
+/* Eneo la kuchapisha (limefichwa kwenye skrini) */
+#printArea{display:none}
+
+@media print{
+    body > *:not(#printArea){display:none !important}
+    #printArea{display:block !important;color:#000;font-family:Arial,sans-serif;padding:10px}
+    #printArea h1{margin:0;font-size:24px;text-align:center}
+    #printArea .p-sub{text-align:center;margin:2px 0;font-size:13px}
+    #printArea .p-title{text-align:center;font-weight:bold;margin:18px 0 12px;font-size:16px;border-top:2px solid #000;border-bottom:2px solid #000;padding:6px 0}
+    #printArea table{width:100%;border-collapse:collapse;margin-top:10px}
+    #printArea th,#printArea td{border:1px solid #000;padding:7px;font-size:13px;text-align:left}
+    #printArea .p-info p{margin:4px 0;font-size:14px}
+    #printArea .p-total{text-align:right;font-size:17px;font-weight:bold;margin-top:14px}
+    #printArea .p-sign{display:flex;justify-content:space-between;margin-top:50px;font-size:13px}
+}
+
+@media(max-width:1050px){
+.week-days{grid-template-columns:repeat(4,1fr)}
+.sale-input-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+.week-days{grid-template-columns:repeat(2,1fr)}
+.sale-input-grid{grid-template-columns:1fr}
+.selected-day-panel{padding:15px}
+.purchase-top{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body class="locked">
+
+<!-- ================= SKRINI YA KUINGIA ================= -->
+<div id="loginScreen">
+
+    <form class="login-card" id="loginForm">
+
+        <img src="logo.png.jpeg" alt="Nembo ya MR UMEME">
+
+        <h1>Ingia MR UMEME</h1>
+        <p class="login-sub">Simu na Vifaa vyake • Usimamizi wa Biashara</p>
+
+        <div class="login-error" id="loginError">Barua pepe au nenosiri si sahihi.</div>
+
+        <div class="login-group">
+            <label for="loginEmail">Barua pepe</label>
+            <input type="email" id="loginEmail" name="email" placeholder="Barua pepe" autocomplete="username">
+        </div>
+
+        <div class="login-group">
+            <label for="loginPassword">Nenosiri</label>
+            <div class="password-box">
+                <input type="password" id="loginPassword" name="password" placeholder="Nenosiri" autocomplete="current-password">
+                <button type="button" class="toggle-pass" id="togglePass">ONYESHA</button>
+            </div>
+        </div>
+
+        <div class="login-options">
+            <label class="save-pass">
+                <input type="checkbox" id="savePassword">
+                Hifadhi nenosiri
+            </label>
+            <a class="forgot-link" id="forgotLink">Umesahau nenosiri?</a>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginBtn">Ingia</button>
+
+        <p class="login-note">© MR UMEME • 0761 830 083</p>
+
+    </form>
+
+</div>
+
+
+<div class="website">
+
+<!-- UPANDE WA MENYU -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <img src="logo.png.jpeg" alt="Nembo ya Mr Umeme">
+        <div class="brand-name">
+            <h2>MR UMEME</h2>
+            <p>SIMU NA VIFAA VYAKE</p>
+        </div>
+    </div>
+
+    <div class="menu-heading">MENYU KUU</div>
+
+    <nav class="navigation">
+        <a href="#dashboard" class="nav-link active">⌂ Dashibodi</a>
+        <a href="#sales" class="nav-link">₮ Mauzo</a>
+        <a href="#purchases" class="nav-link">🛒 Manunuzi</a>
+        <a href="#orders" class="nav-link">📦 Oda za Wateja</a>
+        <a href="#products" class="nav-link">📱 Bidhaa</a>
+        <a href="#reports" class="nav-link">📊 Ripoti</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="mini-logo">MR</div>
+        <div>
+            <h4>MR UMEME</h4>
+            <p>Msimamizi wa Biashara</p>
+            <button type="button" class="logout-btn" id="logoutBtn">Toka</button>
+        </div>
+    </div>
+
+</aside>
+
+
+<!-- MAUDHUI KUU -->
+<main class="main-content">
+
+<header class="header">
+
+    <div class="header-title">
+        <h1 id="pageTitle">Dashibodi ya Biashara</h1>
+        <p>Karibu kwenye mfumo wa usimamizi wa biashara wa MR UMEME</p>
+    </div>
+
+    <div class="header-right">
+        <div class="date-box">
+            <span>📅</span>
+            <p>Muhtasari wa Biashara</p>
+        </div>
+        <div class="user-avatar">M</div>
+    </div>
+
+</header>
+
+
+<!-- ================= UKURASA 1: DASHIBODI ================= -->
+<section id="dashboard" class="page active">
+
+    <div class="welcome-card">
+
+        <div class="welcome-text">
+            <span class="welcome-label">USIMAMIZI WA BIASHARA</span>
+            <h2>Karibu MR UMEME</h2>
+            <p>
+                Simamia mauzo, manunuzi, wateja,
+                oda na bidhaa zako sehemu moja.
+            </p>
+            <a href="#sales" class="welcome-button">Rekodi Mauzo Mapya →</a>
+        </div>
+
+        <div class="welcome-logo">
+            <img src="logo.png.jpeg" alt="MR UMEME">
+        </div>
+
+    </div>
+
+
+    <!-- TAKWIMU -->
+    <div class="statistics">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Mauzo ya Leo</span>
+                <div class="stat-icon red-icon">TSh</div>
+            </div>
+            <h2 id="todaySalesAmount">TSh 0</h2>
+            <p class="stat-note">Mapato ya siku</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Mauzo ya Wiki</span>
+                <div class="stat-icon black-icon">↗</div>
+            </div>
+            <h2 id="weeklySalesAmount">TSh 0</h2>
+            <p class="stat-note">Mauzo ya wiki hii</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Manunuzi</span>
+                <div class="stat-icon red-icon">🛒</div>
+            </div>
+            <h2 id="weeklyPurchasesAmount">TSh 0</h2>
+            <p class="stat-note">Manunuzi ya wiki hii</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Oda za Wateja</span>
+                <div class="stat-icon black-icon">📦</div>
+            </div>
+            <h2>0</h2>
+            <p class="stat-note">Jumla ya oda za wateja</p>
+        </div>
+
+    </div>
+
+
+    <!-- MIAMALA YA HIVI KARIBUNI -->
+    <div class="content-card">
+
+        <div class="card-heading">
+            <div>
+                <h3>Miamala ya Hivi Karibuni</h3>
+                <p>Shughuli za hivi karibuni za biashara</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>BIDHAA</th>
+                        <th>AINA</th>
+                        <th>IDADI</th>
+                        <th>KIASI</th>
+                        <th>MUDA</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTransactions">
+                    <tr>
+                        <td colspan="5" class="empty">Hakuna miamala iliyorekodiwa bado.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= UKURASA 2: MAUZO ================= -->
+<section id="sales" class="page">
+
+    <div class="content-card section-card">
+        <div class="section-title">
+            <div class="section-number">01</div>
+            <div>
+                <h2>Usimamizi wa Mauzo</h2>
+                <p>Chagua siku, kisha rekodi na uangalie mauzo yako.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHIBODI YA MAUZO YA WIKI -->
+    <div class="content-card weekly-dashboard" id="weeklySales">
+
+        <div class="card-heading">
+            <div>
+                <h3>Dashibodi ya Mauzo ya Wiki</h3>
+                <p>Chagua siku ili kurekodi au kuona mauzo yako</p>
+            </div>
+        </div>
+
+        <!-- SIKU -->
+        <div class="week-days">
+            <button class="day-card" data-day="0"><span>JTT</span><strong>Jumatatu</strong><small>Ona Mauzo</small></button>
+            <button class="day-card" data-day="1"><span>JNE</span><strong>Jumanne</strong><small>Ona Mauzo</small></button>
+            <button class="day-card" data-day="2"><span>JTA</span><strong>Jumatano</strong><small>Ona Mauzo</small></button>
+            <button class="day-card" data-day="3"><span>ALH</span><strong>Alhamisi</strong><small>Ona Mauzo</small></button>
+            <button class="day-card" data-day="4"><span>IJU</span><strong>Ijumaa</strong><small>Ona Mauzo</small></button>
+            <button class="day-card" data-day="5"><span>JMS</span><strong>Jumamosi</strong><small>Ona Mauzo</small></button>
+            <button class="day-card" data-day="6"><span>JPL</span><strong>Jumapili</strong><small>Ona Mauzo</small></button>
+        </div>
+
+        <!-- SIKU ILIYOCHAGULIWA -->
+        <div class="selected-day-panel">
+
+            <div class="selected-day-header">
+                <div>
+                    <span class="day-label">SIKU YA MAUZO ILIYOCHAGULIWA</span>
+                    <h2 id="selectedDayTitle">Jumatatu</h2>
+                    <p id="selectedDate">Tarehe</p>
+                </div>
+                <div class="selected-day-icon">📅</div>
+            </div>
+
+            <!-- REKODI MAUZO -->
+            <div class="daily-sale-form">
+
+                <h3>Rekodi Mauzo ya Bidhaa</h3>
+
+                <div class="sale-input-grid">
+
+                    <div class="form-group">
+                        <label>Jina la Bidhaa</label>
+                        <input type="text" id="productName" placeholder="Andika jina la bidhaa">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Idadi Iliyouzwa</label>
+                        <input type="number" id="productQuantity" min="1" placeholder="Andika idadi">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bei ya Kuuzia kwa Kimoja (TSh)</label>
+                        <input type="number" id="productPrice" min="1" placeholder="Andika bei ya kuuzia">
+                    </div>
+
+                </div>
+
+                <div class="sale-total">
+                    <span>Jumla ya Kiasi</span>
+                    <h2 id="saleTotal">TSh 0</h2>
+                </div>
+
+                <button type="button" class="save-sale-btn" id="saveSale">Hifadhi Mauzo</button>
+
+            </div>
+
+        </div>
+
+        <!-- REKODI ZA SIKU -->
+        <div class="daily-records">
+
+            <div class="card-heading">
+                <div>
+                    <h3>Mauzo ya Siku Iliyochaguliwa</h3>
+                    <p>Mauzo yote yaliyorekodiwa siku hii</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>BIDHAA</th>
+                            <th>IDADI</th>
+                            <th>BEI KWA KIMOJA</th>
+                            <th>JUMLA</th>
+                            <th>MUDA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dailySalesTable"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= UKURASA 3: MANUNUZI (MPYA) ================= -->
+<section id="purchases" class="page">
+
+    <div class="content-card section-card">
+
+        <div class="section-title">
+            <div class="section-number">02</div>
+            <div>
+                <h2>Usimamizi wa Manunuzi</h2>
+                <p>Rekodi bidhaa zote zilizonunuliwa, hifadhi na uchapishe.</p>
+            </div>
+        </div>
+
+        <!-- TAARIFA ZA JUMLA -->
+        <div class="purchase-top">
+
+            <div class="form-group">
+                <label>Jina la Msambazaji</label>
+                <input type="text" id="purSupplier" placeholder="Andika jina la msambazaji">
+            </div>
+
+            <div class="form-group">
+                <label>Tarehe ya Manunuzi</label>
+                <input type="date" id="purDate">
+            </div>
+
+            <div class="form-group">
+                <label>Muda wa Manunuzi</label>
+                <input type="time" id="purTime">
+            </div>
+
+        </div>
+
+        <!-- ORODHA YA BIDHAA -->
+        <h3 style="margin-bottom:12px">Bidhaa Zilizonunuliwa</h3>
+
+        <div class="items-wrap">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th style="width:38%">JINA LA BIDHAA</th>
+                        <th style="width:14%">IDADI</th>
+                        <th style="width:22%">BEI KWA KIMOJA (TSh)</th>
+                        <th style="width:20%">JUMLA</th>
+                        <th style="width:6%"></th>
+                    </tr>
+                </thead>
+                <tbody id="purchaseItems"></tbody>
+            </table>
+        </div>
+
+        <button type="button" class="btn-add" id="addItemBtn">+ Ongeza Bidhaa Nyingine</button>
+
+        <div class="purchase-grand">
+            <span>Jumla Kuu ya Manunuzi</span>
+            <h2 id="purGrandTotal">TSh 0</h2>
+        </div>
+
+        <div class="purchase-actions">
+            <button type="button" class="btn-save" id="savePurchaseBtn">💾 Hifadhi Manunuzi</button>
+            <button type="button" class="btn-print" id="printPurchaseBtn">🖨 Chapisha</button>
+            <button type="button" class="btn-clear" id="clearPurchaseBtn">Futa Fomu</button>
+        </div>
+
+    </div>
+
+    <!-- MANUNUZI YALIYOHIFADHIWA -->
+    <div class="content-card">
+
+        <div class="card-heading">
+            <div>
+                <h3>Manunuzi Yaliyohifadhiwa</h3>
+                <p>Orodha ya manunuzi yote uliyorekodi</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="saved-table">
+                <thead>
+                    <tr>
+                        <th>TAREHE</th>
+                        <th>MSAMBAZAJI</th>
+                        <th>BIDHAA</th>
+                        <th>JUMLA</th>
+                        <th>HATUA</th>
+                    </tr>
+                </thead>
+                <tbody id="savedPurchases"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= UKURASA 4: ODA ZA WATEJA ================= -->
+<section id="orders" class="page content-card section-card">
+
+    <div class="section-title">
+        <div class="section-number">03</div>
+        <div>
+            <h2>Oda za Wateja</h2>
+            <p>Simamia oda zilizopokelewa kutoka kwa wateja wako</p>
+        </div>
+    </div>
+
+    <form>
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Jina la Mteja</label>
+                <input type="text" placeholder="Jina la mteja">
+            </div>
+
+            <div class="form-group">
+                <label>Simu ya Mteja</label>
+                <input type="tel" placeholder="Namba ya simu">
+            </div>
+
+            <div class="form-group">
+                <label>Jina la Bidhaa</label>
+                <input type="text" placeholder="Jina la bidhaa">
+            </div>
+
+            <div class="form-group">
+                <label>Idadi</label>
+                <input type="number" placeholder="Idadi">
+            </div>
+
+            <div class="form-group">
+                <label>Bei kwa Kimoja (TSh)</label>
+                <input type="number" placeholder="Bei kwa kimoja">
+            </div>
+
+            <div class="form-group">
+                <label>Tarehe ya Oda</label>
+                <input type="date">
+            </div>
+
+        </div>
+    </form>
+
+</section>
+
+
+<!-- ================= UKURASA 5: BIDHAA ================= -->
+<section id="products" class="page content-card section-card">
+
+    <div class="section-title">
+        <div class="section-number">04</div>
+        <div>
+            <h2>Bidhaa na Stoo</h2>
+            <p>Simamia simu na vifaa vyake</p>
+        </div>
+    </div>
+
+    <form>
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Jina la Bidhaa</label>
+                <input type="text" placeholder="mfano Samsung A15">
+            </div>
+
+            <div class="form-group">
+                <label>Aina ya Bidhaa</label>
+                <select>
+                    <option>Simu za Mkononi</option>
+                    <option>Chaja</option>
+                    <option>Earphones</option>
+                    <option>Cover za Simu</option>
+                    <option>Kioo cha Kulinda Skrini</option>
+                    <option>Vifaa Vingine</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Bei ya Kununulia (TSh)</label>
+                <input type="number" placeholder="Bei ya kununulia">
+            </div>
+
+            <div class="form-group">
+                <label>Bei ya Kuuzia (TSh)</label>
+                <input type="number" placeholder="Bei ya kuuzia">
+            </div>
+
+            <div class="form-group">
+                <label>Idadi ya Stoo</label>
+                <input type="number" placeholder="Idadi iliyopo">
+            </div>
+
+            <div class="form-group">
+                <label>Namba ya Bidhaa</label>
+                <input type="text" placeholder="Andika namba ya bidhaa">
+            </div>
+
+        </div>
+    </form>
+
+</section>
+
+
+<!-- ================= UKURASA 6: RIPOTI ================= -->
+<section id="reports" class="page content-card section-card">
+
+    <div class="section-title">
+        <div class="section-number">05</div>
+        <div>
+            <h2>Ripoti za Biashara</h2>
+            <p>Angalia matokeo ya kila siku, wiki, mwezi na mwaka</p>
+        </div>
+    </div>
+
+    <div class="form-grid">
+
+        <div class="form-group">
+            <label>Kipindi cha Ripoti</label>
+            <select>
+                <option>Ripoti ya Siku</option>
+                <option>Ripoti ya Wiki</option>
+                <option>Ripoti ya Mwezi</option>
+                <option>Ripoti ya Mwaka</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Chagua Tarehe</label>
+            <input type="date">
+        </div>
+
+    </div>
+
+    <div class="report-grid">
+
+        <div class="report-card">
+            <p>Jumla ya Mauzo</p>
+            <h2>TSh 0</h2>
+        </div>
+
+        <div class="report-card">
+            <p>Jumla ya Manunuzi</p>
+            <h2>TSh 0</h2>
+        </div>
+
+        <div class="report-card">
+            <p>Tofauti (Faida/Hasara)</p>
+            <h2>TSh 0</h2>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CHINI YA UKURASA -->
+<footer class="footer">
+
+    <img src="logo.png.jpeg" alt="Nembo ya MR UMEME">
+
+    <div>
+        <h3>MR UMEME SIMU NA VIFAA VYAKE</h3>
+        <p>Mfumo wa Usimamizi wa Biashara</p>
+        <p class="phone">0761 830 083</p>
+    </div>
+
+</footer>
+
+</main>
+</div>
+
+<!-- ENEO LA KUCHAPISHA (MPYA) -->
+<div id="printArea"></div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+// ================= MFUMO WA KUINGIA =================
+
+// BADILISHA BARUA PEPE NA NENOSIRI HAPA
+const ADMIN_EMAIL = "admin@mrumeme.com";
+const ADMIN_PASSWORD = "Umeme@2026";
+
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginError = document.getElementById("loginError");
+const savePassword = document.getElementById("savePassword");
+
+// ---- HIFADHI NENOSIRI ----
+function loadSavedLogin() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("mrUmemeSavedLogin") || "null");
+        if (saved) {
+            loginEmail.value = saved.email || "";
+            loginPassword.value = saved.password || "";
+            savePassword.checked = true;
+        }
+    } catch (e) {
+        localStorage.removeItem("mrUmemeSavedLogin");
+    }
+}
+
+function storeSavedLogin(email, password) {
+    if (savePassword.checked) {
+        localStorage.setItem(
+            "mrUmemeSavedLogin",
+            JSON.stringify({ email: email, password: password })
+        );
+    } else {
+        localStorage.removeItem("mrUmemeSavedLogin");
+    }
+}
+
+function checkLogin() {
+    if (sessionStorage.getItem("mrUmemeLoggedIn") === "yes") {
+        document.body.classList.remove("locked");
+    } else {
+        document.body.classList.add("locked");
+    }
+}
+
+function doLogin() {
+
+    const emailRaw = loginEmail.value.trim();
+    const password = loginPassword.value;
+
+    if (emailRaw.toLowerCase() === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
+
+        storeSavedLogin(emailRaw, password);
+
+        sessionStorage.setItem("mrUmemeLoggedIn", "yes");
+        loginError.style.display = "none";
+
+        if (!savePassword.checked) {
+            loginEmail.value = "";
+            loginPassword.value = "";
+        }
+
+        document.body.classList.remove("locked");
+        showPage("dashboard");
+
+    } else {
+        loginError.style.display = "block";
+    }
+}
+
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    doLogin();
+});
+
+document.getElementById("togglePass").addEventListener("click", function() {
+    const hidden = loginPassword.type === "password";
+    loginPassword.type = hidden ? "text" : "password";
+    this.textContent = hidden ? "FICHA" : "ONYESHA";
+});
+
+document.getElementById("forgotLink").addEventListener("click", function() {
+    alert("Wasiliana na Msimamizi: 0761 830 083 ili kupata nenosiri lako.");
+});
+
+document.getElementById("logoutBtn").addEventListener("click", function() {
+    sessionStorage.removeItem("mrUmemeLoggedIn");
+    document.body.classList.add("locked");
+    loadSavedLogin();
+});
+
+loadSavedLogin();
+checkLogin();
+
+
+// ================= KUBADILISHA KURASA =================
+const pages = document.querySelectorAll(".page");
+const navLinks = document.querySelectorAll(".nav-link");
+
+const pageTitles = {
+    dashboard: "Dashibodi ya Biashara",
+    sales: "Usimamizi wa Mauzo",
+    purchases: "Usimamizi wa Manunuzi",
+    orders: "Oda za Wateja",
+    products: "Bidhaa na Stoo",
+    reports: "Ripoti za Biashara"
+};
+
+function showPage(id) {
+
+    if (!pageTitles[id]) id = "dashboard";
+
+    pages.forEach(page => {
+        page.classList.toggle("active", page.id === id);
+    });
+
+    navLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + id);
+    });
+
+    document.getElementById("pageTitle").textContent = pageTitles[id];
+
+    window.scrollTo(0, 0);
+    const main = document.querySelector(".main-content");
+    if (main) main.scrollTop = 0;
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener("click", function(e) {
+        e.preventDefault();
+        const id = this.getAttribute("href").substring(1);
+        history.replaceState(null, "", "#" + id);
+        showPage(id);
+    });
+});
+
+window.addEventListener("hashchange", function() {
+    showPage(location.hash.substring(1));
+});
+
+
+// ================= VITU VYA PAMOJA =================
+
+const dayNames = [
+    "Jumatatu","Jumanne","Jumatano","Alhamisi","Ijumaa","Jumamosi","Jumapili"
+];
+
+const monthNames = [
+    "Januari","Februari","Machi","Aprili","Mei","Juni",
+    "Julai","Agosti","Septemba","Oktoba","Novemba","Desemba"
+];
+
+function getMonday(date) {
+    const d = new Date(date);
+    const day = d.getDay();
+    const difference = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + difference);
+    d.setHours(0,0,0,0);
+    return d;
+}
+
+const weekStart = getMonday(new Date());
+
+function getDayDate(index) {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + index);
+    return date;
+}
+
+function dateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth()+1).padStart(2,"0");
+    const day = String(date.getDate()).padStart(2,"0");
+    return `${year}-${month}-${day}`;
+}
+
+// Tarehe kwa Kiswahili, mfano: 1 Desemba 2026
+function formatDate(date) {
+    return date.getDate() + " " + monthNames[date.getMonth()] + " " + date.getFullYear();
+}
+
+// Kutoka "2026-12-01" kwenda "1 Desemba 2026"
+function formatKeyDate(key) {
+    if (!key) return "-";
+    const parts = key.split("-");
+    if (parts.length !== 3) return key;
+    return Number(parts[2]) + " " + monthNames[Number(parts[1]) - 1] + " " + parts[0];
+}
+
+function money(amount) {
+    return "TSh " + Number(amount).toLocaleString("en-US");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[character]);
+}
+
+
+// ================= MFUMO WA MAUZO =================
+
+const dayButtons = document.querySelectorAll(".day-card");
+
+let selectedDate = new Date();
+
+function selectDay(index) {
+
+    selectedDate = getDayDate(index);
+
+    dayButtons.forEach(button => button.classList.remove("active"));
+    dayButtons[index].classList.add("active");
+
+    document.getElementById("selectedDayTitle").textContent = dayNames[index];
+    document.getElementById("selectedDate").textContent = formatDate(selectedDate);
+
+    renderSales();
+}
+
+dayButtons.forEach((button,index) => {
+    button.addEventListener("click", function() {
+        selectDay(index);
+    });
+});
+
+function getSales() {
+    return JSON.parse(localStorage.getItem("mrUmemeSales") || "{}");
+}
+
+function calculateTotal() {
+
+    const quantity = Number(document.getElementById("productQuantity").value) || 0;
+    const price = Number(document.getElementById("productPrice").value) || 0;
+
+    document.getElementById("saleTotal").textContent = money(quantity * price);
+}
+
+document.getElementById("productQuantity").addEventListener("input", calculateTotal);
+document.getElementById("productPrice").addEventListener("input", calculateTotal);
+
+document.getElementById("saveSale").addEventListener("click", function() {
+
+    const name = document.getElementById("productName").value.trim();
+    const quantity = Number(document.getElementById("productQuantity").value);
+    const price = Number(document.getElementById("productPrice").value);
+
+    if(name === "" || quantity <= 0 || price <= 0) {
+        alert("Tafadhali andika jina la bidhaa, idadi na bei kwa kimoja.");
+        return;
+    }
+
+    const sales = getSales();
+    const key = dateKey(selectedDate);
+
+    if(!sales[key]) {
+        sales[key] = [];
+    }
+
+    const now = new Date();
+
+    const sale = {
+        product: name,
+        quantity: quantity,
+        price: price,
+        total: quantity * price,
+        time: now.toLocaleTimeString(),
+        date: key,
+        recordedAt: now.toISOString()
+    };
+
+    sales[key].push(sale);
+
+    localStorage.setItem("mrUmemeSales", JSON.stringify(sales));
+
+    document.getElementById("productName").value = "";
+    document.getElementById("productQuantity").value = "";
+    document.getElementById("productPrice").value = "";
+
+    calculateTotal();
+    renderSales();
+    updateDashboard();
+
+    alert("Mauzo yamehifadhiwa kikamilifu!");
+});
+
+function renderSales() {
+
+    const sales = getSales();
+    const key = dateKey(selectedDate);
+    const records = sales[key] || [];
+    const table = document.getElementById("dailySalesTable");
+
+    table.innerHTML = "";
+
+    if(records.length === 0) {
+        table.innerHTML = `
+        <tr>
+            <td colspan="5" class="empty">
+                Hakuna mauzo yaliyorekodiwa ${dayNames[(selectedDate.getDay()+6)%7]}.
+            </td>
+        </tr>`;
+        return;
+    }
+
+    records.forEach(sale => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${escapeHTML(sale.product)}</td>
+            <td>${sale.quantity}</td>
+            <td>${money(sale.price)}</td>
+            <td>${money(sale.total)}</td>
+            <td>${escapeHTML(sale.time)}</td>
+        `;
+        table.appendChild(row);
+    });
+}
+
+function renderRecentTransactions() {
+
+    const sales = getSales();
+    let allSales = [];
+
+    Object.keys(sales).forEach(date => {
+        sales[date].forEach(sale => {
+            allSales.push({ ...sale, date: date });
+        });
+    });
+
+    allSales.sort((a,b) => new Date(b.recordedAt) - new Date(a.recordedAt));
+
+    const recent = allSales.slice(0,10);
+    const table = document.getElementById("recentTransactions");
+
+    table.innerHTML = "";
+
+    if(recent.length === 0) {
+        table.innerHTML = `
+        <tr>
+            <td colspan="5" class="empty">Hakuna miamala iliyorekodiwa bado.</td>
+        </tr>`;
+        return;
+    }
+
+    recent.forEach(sale => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${escapeHTML(sale.product)}</td>
+            <td>MAUZO</td>
+            <td>${sale.quantity}</td>
+            <td>${money(sale.total)}</td>
+            <td>${escapeHTML(sale.time)}</td>
+        `;
+        table.appendChild(row);
+    });
+}
+
+function updateDashboard() {
+
+    const sales = getSales();
+    const todayKey = dateKey(new Date());
+    const todaySales = sales[todayKey] || [];
+
+    let todayTotal = 0;
+    todaySales.forEach(sale => { todayTotal += sale.total; });
+
+    document.getElementById("todaySalesAmount").textContent = money(todayTotal);
+
+    let weeklyTotal = 0;
+    const weekKeys = [];
+
+    for(let i=0; i<7; i++) {
+        const key = dateKey(getDayDate(i));
+        weekKeys.push(key);
+        const records = sales[key] || [];
+        records.forEach(sale => { weeklyTotal += sale.total; });
+    }
+
+    document.getElementById("weeklySalesAmount").textContent = money(weeklyTotal);
+
+    // Manunuzi ya wiki hii
+    let weeklyPurchases = 0;
+    getPurchases().forEach(p => {
+        if (weekKeys.includes(p.date)) weeklyPurchases += p.total;
+    });
+    document.getElementById("weeklyPurchasesAmount").textContent = money(weeklyPurchases);
+
+    renderRecentTransactions();
+}
+
+
+// ================= MFUMO WA MANUNUZI (MPYA) =================
+
+const purItems = document.getElementById("purchaseItems");
+const purSupplier = document.getElementById("purSupplier");
+const purDate = document.getElementById("purDate");
+const purTime = document.getElementById("purTime");
+
+function getPurchases() {
+    try {
+        return JSON.parse(localStorage.getItem("mrUmemePurchases") || "[]");
+    } catch (e) {
+        return [];
+    }
+}
+
+function setPurchases(list) {
+    localStorage.setItem("mrUmemePurchases", JSON.stringify(list));
+}
+
+// Weka tarehe na muda wa sasa kwenye fomu
+function setDefaultDateTime() {
+    const now = new Date();
+    purDate.value = dateKey(now);
+    purTime.value =
+        String(now.getHours()).padStart(2,"0") + ":" +
+        String(now.getMinutes()).padStart(2,"0");
+}
+
+// Ongeza safu mpya ya bidhaa
+function addItemRow(name, qty, price) {
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+        <td><input type="text" class="pi-name" placeholder="Jina la bidhaa"></td>
+        <td><input type="number" class="pi-qty" min="1" placeholder="Idadi"></td>
+        <td><input type="number" class="pi-price" min="1" placeholder="Bei"></td>
+        <td class="pi-total">TSh 0</td>
+        <td><button type="button" class="pi-remove" title="Futa bidhaa hii">✕</button></td>
+    `;
+
+    if (name) tr.querySelector(".pi-name").value = name;
+    if (qty) tr.querySelector(".pi-qty").value = qty;
+    if (price) tr.querySelector(".pi-price").value = price;
+
+    purItems.appendChild(tr);
+    updatePurchaseTotals();
+
+    return tr;
+}
+
+// Hesabu jumla za kila safu na jumla kuu
+function updatePurchaseTotals() {
+
+    let grand = 0;
+
+    purItems.querySelectorAll("tr").forEach(tr => {
+        const qty = Number(tr.querySelector(".pi-qty").value) || 0;
+        const price = Number(tr.querySelector(".pi-price").value) || 0;
+        const line = qty * price;
+        tr.querySelector(".pi-total").textContent = money(line);
+        grand += line;
+    });
+
+    document.getElementById("purGrandTotal").textContent = money(grand);
+
+    return grand;
+}
+
+// Chukua bidhaa zote zilizoandikwa kwenye fomu
+function readPurchaseForm() {
+
+    const items = [];
+
+    purItems.querySelectorAll("tr").forEach(tr => {
+        const name = tr.querySelector(".pi-name").value.trim();
+        const qty = Number(tr.querySelector(".pi-qty").value);
+        const price = Number(tr.querySelector(".pi-price").value);
+
+        if (name !== "" && qty > 0 && price > 0) {
+            items.push({ name: name, qty: qty, price: price, total: qty * price });
+        }
+    });
+
+    const total = items.reduce((sum, item) => sum + item.total, 0);
+
+    return {
+        supplier: purSupplier.value.trim(),
+        date: purDate.value || dateKey(new Date()),
+        time: purTime.value || "",
+        items: items,
+        total: total
+    };
+}
+
+// Matukio ya safu za bidhaa
+purItems.addEventListener("input", updatePurchaseTotals);
+
+purItems.addEventListener("click", function(e) {
+    if (e.target.classList.contains("pi-remove")) {
+        if (purItems.querySelectorAll("tr").length <= 1) {
+            // Ikiwa ni safu ya mwisho, isafishe tu
+            const tr = e.target.closest("tr");
+            tr.querySelectorAll("input").forEach(i => i.value = "");
+        } else {
+            e.target.closest("tr").remove();
+        }
+        updatePurchaseTotals();
+    }
+});
+
+document.getElementById("addItemBtn").addEventListener("click", function() {
+    const tr = addItemRow();
+    tr.querySelector(".pi-name").focus();
+});
+
+function resetPurchaseForm() {
+    purSupplier.value = "";
+    purItems.innerHTML = "";
+    addItemRow();
+    setDefaultDateTime();
+    updatePurchaseTotals();
+}
+
+document.getElementById("clearPurchaseBtn").addEventListener("click", function() {
+    if (confirm("Je, unataka kufuta fomu yote?")) {
+        resetPurchaseForm();
+    }
+});
+
+// HIFADHI MANUNUZI
+document.getElementById("savePurchaseBtn").addEventListener("click", function() {
+
+    const data = readPurchaseForm();
+
+    if (data.items.length === 0) {
+        alert("Tafadhali andika angalau bidhaa moja yenye jina, idadi na bei.");
+        return;
+    }
+
+    const list = getPurchases();
+
+    data.id = Date.now();
+    data.recordedAt = new Date().toISOString();
+
+    list.push(data);
+    setPurchases(list);
+
+    resetPurchaseForm();
+    renderSavedPurchases();
+    updateDashboard();
+
+    alert("Manunuzi yamehifadhiwa kikamilifu!");
+});
+
+// ORODHA YA MANUNUZI YALIYOHIFADHIWA
+function renderSavedPurchases() {
+
+    const list = getPurchases().slice().sort(
+        (a,b) => new Date(b.recordedAt) - new Date(a.recordedAt)
+    );
+
+    const table = document.getElementById("savedPurchases");
+    table.innerHTML = "";
+
+    if (list.length === 0) {
+        table.innerHTML = `
+        <tr>
+            <td colspan="5" class="empty">Hakuna manunuzi yaliyohifadhiwa bado.</td>
+        </tr>`;
+        return;
+    }
+
+    list.forEach(p => {
+
+        const itemsText = p.items
+            .map(i => escapeHTML(i.name) + " (" + i.qty + " × " + money(i.price) + ")")
+            .join("<br>");
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${formatKeyDate(p.date)}<br><small>${escapeHTML(p.time || "")}</small></td>
+            <td>${escapeHTML(p.supplier || "-")}</td>
+            <td>${itemsText}</td>
+            <td><strong>${money(p.total)}</strong></td>
+            <td>
+                <button type="button" class="mini-btn mini-print" data-print="${p.id}">🖨 Chapisha</button>
+                <button type="button" class="mini-btn mini-delete" data-delete="${p.id}">Futa</button>
+            </td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+
+document.getElementById("savedPurchases").addEventListener("click", function(e) {
+
+    const printId = e.target.getAttribute("data-print");
+    const deleteId = e.target.getAttribute("data-delete");
+
+    if (printId) {
+        const record = getPurchases().find(p => String(p.id) === printId);
+        if (record) printPurchase(record);
+    }
+
+    if (deleteId) {
+        if (confirm("Je, una uhakika unataka kufuta manunuzi haya?")) {
+            setPurchases(getPurchases().filter(p => String(p.id) !== deleteId));
+            renderSavedPurchases();
+            updateDashboard();
+        }
+    }
+});
+
+// CHAPISHA
+function printPurchase(data) {
+
+    let rows = "";
+
+    data.items.forEach((item, index) => {
+        rows += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(item.name)}</td>
+                <td>${item.qty}</td>
+                <td>${money(item.price)}</td>
+                <td>${money(item.total)}</td>
+            </tr>`;
+    });
+
+    document.getElementById("printArea").innerHTML = `
+        <h1>MR UMEME</h1>
+        <p class="p-sub">SIMU NA VIFAA VYAKE</p>
+        <p class="p-sub">Simu: 0761 830 083</p>
+
+        <div class="p-title">HATI YA MANUNUZI</div>
+
+        <div class="p-info">
+            <p><strong>Msambazaji:</strong> ${escapeHTML(data.supplier || "-")}</p>
+            <p><strong>Tarehe:</strong> ${formatKeyDate(data.date)}</p>
+            <p><strong>Muda:</strong> ${escapeHTML(data.time || "-")}</p>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Bidhaa</th>
+                    <th>Idadi</th>
+                    <th>Bei kwa Kimoja</th>
+                    <th>Jumla</th>
+                </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+        </table>
+
+        <p class="p-total">JUMLA KUU: ${money(data.total)}</p>
+
+        <div class="p-sign">
+            <span>Sahihi ya Mnunuzi: ..........................</span>
+            <span>Sahihi ya Msambazaji: ..........................</span>
+        </div>
+    `;
+
+    window.print();
+}
+
+document.getElementById("printPurchaseBtn").addEventListener("click", function() {
+
+    const data = readPurchaseForm();
+
+    if (data.items.length === 0) {
+        alert("Tafadhali andika angalau bidhaa moja kabla ya kuchapisha.");
+        return;
+    }
+
+    printPurchase(data);
+});
+
+// Anza na safu moja ya bidhaa
+addItemRow();
+setDefaultDateTime();
+renderSavedPurchases();
+
+
+// ================= KUANZA =================
+
+const today = new Date();
+const todayIndex = (today.getDay()+6)%7;
+
+selectDay(todayIndex);
+updateDashboard();
+
+showPage(location.hash.substring(1));
+
+</script>
+
+</body>
+</html>
